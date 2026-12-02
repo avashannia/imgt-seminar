@@ -1,11 +1,10 @@
-/* ===== Tokens: deep maroon base, red / silver / white. Gold only as a tiny accent. ===== */
+/* ===== Tokens: deep maroon base, red / silver / white. No gold. ===== */
 :root {
   --bg: #3a090c;
-  --deep: #240507;
+  --deep: #1d0406;
   --red: #ff4b55;
   --red2: #b3151b;
   --silver: #c9ced6;
-  --gold: #d4af5a;
   --cream: #fff;
   --muted: rgba(255, 255, 255, 0.7);
   --line: rgba(255, 255, 255, 0.14);
@@ -15,6 +14,7 @@
   --sans:
     "Inter Tight", -apple-system, BlinkMacSystemFont, "SF Pro Display",
     "Helvetica Neue", Arial, sans-serif;
+  --mono: "JetBrains Mono", ui-monospace, "SF Mono", Menlo, Consolas, monospace;
   --ease: cubic-bezier(0.2, 0.8, 0.2, 1);
 }
 * {
@@ -48,21 +48,29 @@ h1 {
 }
 h2 {
   font-size: clamp(2.2rem, 7vw, 4.5rem);
-  margin: 5rem 0 1.6rem;
+  margin: 5rem 0 1.8rem;
+  display: flex;
+  align-items: center;
+  gap: 1.2rem;
+}
+h2::after {
+  content: "";
+  flex: 1;
+  height: 1px;
+  background: linear-gradient(90deg, rgba(255, 255, 255, 0.4), transparent);
+}
+dialog h2::after {
+  display: none;
 }
 p {
   margin: 0 0 0.7rem;
 }
 code {
-  font:
-    500 0.78em ui-monospace,
-    "SF Mono",
-    Menlo,
-    Consolas,
-    monospace;
+  font: 500 0.76em var(--mono);
   color: var(--silver);
-  background: rgba(201, 206, 214, 0.1);
-  padding: 0.15em 0.45em;
+  background: rgba(201, 206, 214, 0.08);
+  border: 1px solid rgba(201, 206, 214, 0.18);
+  padding: 0.15em 0.5em;
   border-radius: 6px;
 }
 .sub,
@@ -90,12 +98,25 @@ code {
   transform: scaleX(var(--p, 0));
 }
 
-/* ===== Background: red glow + silver ring (moved by scroll) ===== */
+/* ===== Background: glow + silver ring + faint engineering grid ===== */
 .bg {
   position: fixed;
   inset: 0;
   z-index: -1;
   overflow: hidden;
+}
+.bg::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: 1;
+  background:
+    linear-gradient(rgba(255, 255, 255, 0.045) 1px, transparent 1px) 0 0/48px
+      48px,
+    linear-gradient(90deg, rgba(255, 255, 255, 0.045) 1px, transparent 1px) 0
+      0/48px 48px;
+  -webkit-mask: radial-gradient(ellipse at 50% 35%, #000, transparent 78%);
+  mask: radial-gradient(ellipse at 50% 35%, #000, transparent 78%);
 }
 .bg .b1,
 .bg .b2 {
@@ -109,7 +130,7 @@ code {
   width: 60vmax;
   height: 60vmax;
   background: #c0161d;
-  opacity: 0.6;
+  opacity: 0.55;
   top: -20vmax;
   right: -18vmax;
 }
@@ -117,7 +138,7 @@ code {
   width: 48vmax;
   height: 48vmax;
   background: #8a8a8a;
-  opacity: 0.25;
+  opacity: 0.22;
   bottom: -18vmax;
   left: -14vmax;
   animation-delay: -10s;
@@ -133,7 +154,7 @@ code {
   top: 6vh;
   width: min(75vmax, 760px);
   aspect-ratio: 1;
-  opacity: 0.35;
+  opacity: 0.3;
   transform: translateY(calc(var(--sy, 0) * -0.25px));
 }
 .ring i {
@@ -160,7 +181,7 @@ code {
   }
 }
 
-/* ===== Hero ===== */
+/* ===== Hero: glass panel with corner brackets ===== */
 .hero {
   min-height: 100svh;
   display: flex;
@@ -175,7 +196,7 @@ code {
 .panel {
   position: relative;
   isolation: isolate;
-  border-radius: 40px;
+  border-radius: 28px;
   padding: clamp(1.4rem, 5vw, 4rem);
   backdrop-filter: blur(14px);
   animation: panelIn 1s var(--ease) both;
@@ -185,6 +206,37 @@ code {
     opacity: 0;
     transform: translateY(40px) scale(0.97);
   }
+}
+.panel::before,
+.panel::after {
+  content: "";
+  position: absolute;
+  width: 26px;
+  height: 26px;
+  z-index: 2;
+  pointer-events: none;
+  border: 0 solid #fff;
+  transition: all 0.6s var(--ease);
+}
+.panel::before {
+  top: 14px;
+  left: 14px;
+  border-top-width: 2px;
+  border-left-width: 2px;
+  border-top-left-radius: 8px;
+}
+.panel::after {
+  bottom: 14px;
+  right: 14px;
+  border-bottom-width: 2px;
+  border-right-width: 2px;
+  border-bottom-right-radius: 8px;
+}
+.panel:hover::before,
+.panel:hover::after {
+  width: 44px;
+  height: 44px;
+  border-color: var(--red);
 }
 .pbg {
   position: absolute;
@@ -200,10 +252,13 @@ code {
       rgba(255, 255, 255, 0.02) 45%,
       rgba(120, 10, 14, 0.45)
     ),
-    rgba(30, 5, 7, 0.55);
+    linear-gradient(rgba(255, 255, 255, 0.05) 1px, transparent 1px) 0 0/32px
+      32px,
+    linear-gradient(90deg, rgba(255, 255, 255, 0.05) 1px, transparent 1px) 0
+      0/32px 32px,
+    rgba(24, 4, 6, 0.6);
 }
 .pbg::after {
-  /* slow light sweep across the panel */
   content: "";
   position: absolute;
   inset: -40%;
@@ -229,20 +284,19 @@ code {
   object-fit: cover;
   display: block;
   filter: grayscale(1) contrast(1.1);
-  opacity: 0.4;
+  opacity: 0.35;
   mix-blend-mode: luminosity;
 }
 .chips {
   display: flex;
   gap: 0.5rem;
   flex-wrap: wrap;
-  margin-bottom: 2.2rem;
+  margin: 0.6rem 0 2.2rem 1rem;
 }
 .chips span {
-  font-weight: 600;
-  font-size: 0.85rem;
-  padding: 0.35rem 0.95rem;
-  border-radius: 99px;
+  font: 500 0.78rem var(--mono);
+  padding: 0.4rem 0.9rem;
+  border-radius: 8px;
   background: var(--glass);
   border: 1px solid var(--line);
 }
@@ -250,6 +304,7 @@ code {
   background: #fff;
   color: #5a080c;
   border-color: #fff;
+  font-weight: 700;
 }
 .w {
   display: inline-block;
@@ -298,9 +353,9 @@ code {
   animation: fade 1s var(--ease) 0.9s both;
 }
 .btn {
-  font: 600 1.1rem var(--sans);
+  font: 600 1.05rem var(--sans);
   border: 0;
-  border-radius: 99px;
+  border-radius: 14px;
   padding: 1rem 2.6rem;
   cursor: pointer;
   transform: translate(var(--tx, 0px), var(--ty, 0px));
@@ -313,15 +368,14 @@ code {
 .go {
   background: #fff;
   color: #5a080c;
-  position: relative;
 }
 .go:hover {
-  transform: translate(var(--tx, 0px), var(--ty, 0px)) scale(1.05);
-  box-shadow:
-    0 0 0 6px rgba(255, 75, 85, 0.25),
-    0 10px 40px rgba(255, 75, 85, 0.45);
+  transform: translate(var(--tx, 0px), var(--ty, 0px)) scale(1.04);
   background: var(--red);
   color: #fff;
+  box-shadow:
+    0 0 0 5px rgba(255, 75, 85, 0.25),
+    0 10px 40px rgba(255, 75, 85, 0.45);
 }
 .go:active {
   transform: scale(0.97);
@@ -333,7 +387,7 @@ code {
   transition: transform 0.35s var(--ease);
 }
 
-/* ===== Sections revealed after Yes ===== */
+/* ===== After Yes ===== */
 .after {
   display: none;
 }
@@ -353,8 +407,6 @@ code {
   opacity: 1;
   transform: none;
 }
-
-/* Marquee of the functions covered */
 .marquee {
   overflow: hidden;
   margin-top: 3rem;
@@ -377,9 +429,8 @@ code {
 }
 .marquee span {
   margin-right: 2.4rem;
-  font-weight: 800;
-  font-size: clamp(1.8rem, 5vw, 3.2rem);
-  letter-spacing: -0.04em;
+  font: 700 clamp(1.5rem, 4.4vw, 2.8rem) var(--mono);
+  letter-spacing: -0.06em;
   color: transparent;
   -webkit-text-stroke: 1px rgba(255, 255, 255, 0.5);
 }
@@ -393,7 +444,7 @@ code {
   }
 }
 
-/* Agenda: bento cards with a pointer spotlight */
+/* Agenda: layered panels (glass > grid > spotlight > status dot) */
 .agenda {
   list-style: none;
   margin: 0;
@@ -408,15 +459,23 @@ code {
   overflow: hidden;
   counter-increment: a;
   padding: 1.6rem;
-  border-radius: 28px;
-  background: var(--glass);
+  border-radius: 22px;
   border: 1px solid var(--line);
   backdrop-filter: blur(10px);
+  background:
+    linear-gradient(rgba(255, 255, 255, 0.04) 1px, transparent 1px) 0 0/28px
+      28px,
+    linear-gradient(90deg, rgba(255, 255, 255, 0.04) 1px, transparent 1px) 0
+      0/28px 28px,
+    linear-gradient(
+      160deg,
+      rgba(255, 255, 255, 0.1),
+      rgba(255, 255, 255, 0.03)
+    );
   transition:
     opacity 0.8s var(--ease),
     transform 0.5s var(--ease),
-    border-color 0.4s,
-    background 0.4s;
+    border-color 0.4s;
 }
 .agenda li::before {
   content: "";
@@ -431,15 +490,31 @@ code {
     transparent 70%
   );
 }
+.agenda li::after {
+  content: "";
+  position: absolute;
+  top: 1.2rem;
+  right: 1.2rem;
+  width: 9px;
+  height: 9px;
+  border-radius: 50%;
+  background: rgba(255, 255, 255, 0.35);
+  transition:
+    background 0.3s,
+    box-shadow 0.3s;
+}
 .agenda li:hover {
   border-color: rgba(255, 255, 255, 0.4);
-  background: rgba(255, 255, 255, 0.09);
 }
 .agenda li.in:hover {
   transform: translateY(-6px);
 }
 .agenda li:hover::before {
   opacity: 1;
+}
+.agenda li:hover::after {
+  background: var(--red);
+  box-shadow: 0 0 12px var(--red);
 }
 .agenda b {
   display: block;
@@ -452,10 +527,8 @@ code {
   content: "0" counter(a);
   display: block;
   margin-bottom: 0.7rem;
-  font-size: clamp(3rem, 8vw, 4.6rem);
-  font-weight: 800;
-  letter-spacing: -0.06em;
-  line-height: 0.9;
+  font: 700 clamp(2.6rem, 7vw, 4rem)/0.9 var(--mono);
+  letter-spacing: -0.08em;
   color: transparent;
   -webkit-text-stroke: 1.5px rgba(255, 255, 255, 0.55);
   transition:
@@ -491,7 +564,7 @@ code {
   }
 }
 
-/* ===== People: layered photo cards (outline stack > colored box > big number > cut-out photo) ===== */
+/* ===== People: layered cards. glass panel > colored grid box > big number > cut-out photo breaking out of both ===== */
 .team {
   display: grid;
   gap: 1.8rem 1rem;
@@ -500,10 +573,24 @@ code {
 }
 .person {
   position: relative;
-  margin-top: 3rem;
+  margin-top: 3.6rem;
+  padding: 0.8rem 0.8rem 1.1rem;
+  border-radius: 26px;
   counter-increment: p;
   --c1: #ff4b55;
   --c2: #5a080c;
+  background: linear-gradient(
+    180deg,
+    rgba(255, 255, 255, 0.1),
+    rgba(255, 255, 255, 0.03)
+  );
+  border: 1px solid var(--line);
+  backdrop-filter: blur(10px);
+  transition:
+    opacity 0.8s var(--ease),
+    transform 0.5s var(--ease),
+    border-color 0.4s,
+    box-shadow 0.4s;
 }
 .person:nth-child(3n + 2) {
   --c1: #eceef2;
@@ -513,57 +600,55 @@ code {
   --c1: #c0161d;
   --c2: #1d0406;
 }
+.person.in:hover {
+  transform: translateY(-6px);
+  border-color: rgba(255, 255, 255, 0.4);
+  box-shadow: 0 24px 50px rgba(0, 0, 0, 0.35);
+}
 .ph {
   position: relative;
   aspect-ratio: 4/5;
   margin-bottom: 1rem;
-  border-radius: 26px;
-  background: linear-gradient(165deg, var(--c1), var(--c2));
-  box-shadow:
-    10px 10px 0 rgba(255, 255, 255, 0.08),
-    20px 20px 0 rgba(255, 255, 255, 0.04);
+  border-radius: 18px;
+  background:
+    linear-gradient(rgba(255, 255, 255, 0.08) 1px, transparent 1px) 0 0/22px
+      22px,
+    linear-gradient(90deg, rgba(255, 255, 255, 0.08) 1px, transparent 1px) 0
+      0/22px 22px,
+    linear-gradient(165deg, var(--c1), var(--c2));
+  box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.2);
   transform: perspective(900px) rotateX(var(--rx, 0deg))
     rotateY(var(--ry, 0deg));
   transform-style: preserve-3d;
-  transition:
-    transform 0.4s var(--ease),
-    box-shadow 0.4s;
-}
-.person:hover .ph {
-  box-shadow:
-    14px 14px 0 rgba(255, 255, 255, 0.12),
-    28px 28px 0 rgba(255, 255, 255, 0.05);
+  transition: transform 0.4s var(--ease);
 }
 .ph::before {
-  /* light that follows the pointer */
   content: "";
   position: absolute;
   inset: 0;
   border-radius: inherit;
   z-index: 2;
   pointer-events: none;
+  opacity: 0;
+  transition: opacity 0.4s;
   background: radial-gradient(
-    260px circle at var(--mx, 50%) var(--my, 30%),
+    240px circle at var(--mx, 50%) var(--my, 30%),
     rgba(255, 255, 255, 0.25),
     transparent 70%
   );
-  opacity: 0;
-  transition: opacity 0.4s;
 }
 .person:hover .ph::before {
   opacity: 1;
 }
 .ph::after {
-  /* big number sits inside the box, behind the photo */
   content: "0" counter(p);
   position: absolute;
-  left: 0.9rem;
-  top: 0.4rem;
-  font-size: clamp(4.5rem, 11vw, 8rem);
-  font-weight: 800;
+  left: 0.8rem;
+  top: 0.5rem;
+  font: 700 clamp(2.4rem, 7vw, 4.2rem)/1 var(--mono);
   letter-spacing: -0.08em;
-  line-height: 1;
-  color: rgba(255, 255, 255, 0.16);
+  color: transparent;
+  -webkit-text-stroke: 1.5px rgba(255, 255, 255, 0.4);
 }
 .ph img {
   position: absolute;
@@ -587,25 +672,33 @@ code {
   transform: translateX(-50%) translateZ(60px) scale(1.05);
 }
 .person small {
-  display: inline-block;
-  padding: 0.2rem 0.75rem;
-  border-radius: 99px;
-  font-weight: 600;
-  font-size: 0.78rem;
+  display: inline-flex;
+  align-items: center;
+  gap: 0.5rem;
+  padding: 0.25rem 0.7rem;
+  border-radius: 8px;
+  font: 500 0.72rem var(--mono);
   background: var(--glass);
   border: 1px solid var(--line);
-  color: #fff;
+}
+.person small::before {
+  content: "";
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  background: var(--red);
+  box-shadow: 0 0 8px var(--red);
 }
 .name {
-  font-size: clamp(1.3rem, 3.2vw, 1.9rem);
+  font-size: clamp(1.25rem, 3.2vw, 1.8rem);
   font-weight: 800;
   letter-spacing: -0.04em;
   line-height: 1;
-  margin: 0.5rem 0 0.4rem;
+  margin: 0.6rem 0 0.4rem;
 }
 .role {
   color: var(--muted);
-  font-size: 0.9rem;
+  font-size: 0.88rem;
   margin: 0;
 }
 @media (min-width: 820px) {
@@ -618,6 +711,7 @@ code {
   }
   .person:nth-child(-n + 2) {
     grid-column: span 3;
+    margin-top: 4.8rem;
   }
   .person:nth-child(-n + 2) .ph {
     aspect-ratio: 16/11;
@@ -626,7 +720,7 @@ code {
     height: 125%;
   }
   .person:nth-child(-n + 2) .name {
-    font-size: clamp(1.8rem, 3.6vw, 2.6rem);
+    font-size: clamp(1.8rem, 3.4vw, 2.5rem);
   }
 }
 @media (min-width: 1500px) {
@@ -638,7 +732,7 @@ code {
   }
 }
 
-/* ===== Floating dock ===== */
+/* ===== Dock ===== */
 .dock {
   position: fixed;
   left: 50%;
@@ -650,7 +744,7 @@ code {
   justify-content: space-between;
   gap: 1rem;
   padding: 0.6rem 0.6rem 0.6rem 1.4rem;
-  border-radius: 99px;
+  border-radius: 20px;
   background: rgba(40, 6, 8, 0.72);
   backdrop-filter: blur(20px);
   border: 1px solid var(--line);
@@ -662,19 +756,18 @@ code {
 }
 .dock small {
   display: block;
-  font-size: 0.72rem;
+  font: 500 0.7rem/1 var(--mono);
   color: var(--muted);
-  line-height: 1;
 }
 .dock small::before {
-  /* live dot: the one small gold accent */
   content: "";
   display: inline-block;
   width: 6px;
   height: 6px;
   margin-right: 6px;
   border-radius: 50%;
-  background: var(--gold);
+  background: var(--red);
+  box-shadow: 0 0 8px var(--red);
   animation: blink 1.6s ease-in-out infinite;
 }
 @keyframes blink {
@@ -683,8 +776,8 @@ code {
   }
 }
 .dock b {
-  font-size: 1.6rem;
-  letter-spacing: -0.04em;
+  font: 700 1.5rem var(--mono);
+  letter-spacing: -0.06em;
   font-variant-numeric: tabular-nums;
   background: var(--grad);
   -webkit-background-clip: text;
@@ -704,7 +797,7 @@ dialog {
   background: #2a0709;
   color: var(--cream);
   border: 1px solid var(--line);
-  border-radius: 28px;
+  border-radius: 24px;
   padding: 1.6rem;
   animation: pop 0.4s var(--ease);
 }
@@ -759,7 +852,7 @@ textarea {
   color: var(--cream);
   background: var(--bg);
   border: 1px solid var(--line);
-  border-radius: 14px;
+  border-radius: 12px;
   transition:
     border-color 0.3s,
     box-shadow 0.3s;
@@ -771,9 +864,8 @@ textarea:focus {
   outline: 0;
 }
 .lockclock {
-  font-size: 3.4rem;
-  font-weight: 800;
-  letter-spacing: -0.05em;
+  font: 700 3.2rem var(--mono);
+  letter-spacing: -0.08em;
   font-variant-numeric: tabular-nums;
   margin: 0;
   color: #fff;
